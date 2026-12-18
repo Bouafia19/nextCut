@@ -16,7 +16,6 @@ describe('Ed25519 Licensing & Verifier', () => {
       privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
     });
     testPrivateKey = kp.privateKey;
-    testPublicKey = kp.publicKey;
     machineId = getMachineId();
   });
 
