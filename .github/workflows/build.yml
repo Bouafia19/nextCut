@@ -1,0 +1,125 @@
+name: Build & Package
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (for releases)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: 'linux'
+            output: 'dist/nextCut-*.deb'
+          - os: macos-latest
+            artifact: 'mac'
+            output: 'dist/nextCut-*.dmg'
+          - os: windows-latest
+            artifact: 'windows'
+            output: 'dist/*Setup*.exe'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm run test
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Build Vue app
+        run: npm run build
+
+      - name: Package for platform
+        run: npm run package
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}-${{ github.sha }}
+          path: ${{ matrix.output }}
+          if-no-files-found: error
+
+  release-verify:
+    needs: build
+    runs-on: windows-latest
+    if: always() && (needs.build.result == 'success' || (github.event_name == 'pull_request'))
+    steps:
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-${{ github.sha }}
+          path: dist/
+
+      - name: Verify Windows build
+        run: |
+          ls -la dist/
+          test -f "dist/*Setup*.exe" && echo "Windows installer found" || exit 1
+
+      - name: Generate checksums
+        run: |
+          cd dist
+          for f in *Setup*.exe; do
+            certutil -hashfile "$f" SHA256 > "${f}.sha256"
+            certutil -hashfile "$f" SHA256 | grep -v ":" | tr -d " " > "${f%.exe}.hash"
+          done
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: dist/*
+          retention-days: 30
+          if-no-files-found: error
+
+  # NOT AUTOMATIC PUBLISH - requires manual approval or separate workflow
+  # publish:
+  #   needs: release-verify
+  #   runs-on: windows-latest
+  #   if: startsWith(github.ref, 'refs/tags/v*')
+  #   outputs:
+  #     installer: steps.get_installer.outputs.artifact
+  #   steps:
+  #     - name: Download release artifacts
+  #       uses: actions/download-artifact@v4
+  #       with:
+  #         name: release-windows
+  #
+  #     - name: Get installer file
+  #       id: get_installer
+  #       run: |
+  #         INSTALLER=$(ls dist/*Setup*.exe)
+  #         echo "artifact=$INSTALLER" >> $GITHUB_OUTPUT
+  #
+  #     - name: Create Release
+  #       uses: softprops/action-gh-release@v1
+  #       with:
+  #         files: dist/*
+  #         generate_release_notes: true
+  #       env:
+  #         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

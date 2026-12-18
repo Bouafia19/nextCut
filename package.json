@@ -1,0 +1,97 @@
+{
+  "name": "nextcut",
+  "version": "0.1.0",
+  "description": "Precision Automotive Film Cutting Software",
+  "type": "module",
+  "main": "electron/main/index.js",
+  "build": {
+    "appId": "com.nextcut.nextcut",
+    "productName": "nextCut",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "mac": {
+      "category": "public.app-category.graphics-design",
+      "target": ["dmg"]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "publisherName": "nextCut",
+      "publisherWebsite": "https://nextcut.com"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "nextCut"
+    },
+    "files": [
+      "!**/*.map",
+      "!**/node_modules/**/{test,tests,__tests__,*.spec.*,*.test.*}",
+      "!**/*.md",
+      "!**/.gitignore",
+      "!**/.git/**",
+      "!**/eslint.config.js",
+      "!**/vite.config.*",
+      "!**/vitest.*",
+      "!**/*.test.js",
+      "dist/**/*",
+      "electron/**/*",
+      "shared/**/*",
+      "node_modules/better-sqlite3/build/Release/*.node",
+      "node_modules/@mapbox/node-pre-gyp/*.node"
+    ],
+    "extraResources": [
+      {
+        "from": "dist",
+        "to": "app",
+        "filter": ["**/*"]
+      }
+    ]
+  },
+  "scripts": {
+    "dev": "concurrently -k \"vite\" \"electron .\"",
+    "build": "vite build",
+    "build:prod": "vite build && electron-builder",
+    "start": "electron .",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "electron-builder",
+    "package:win": "electron-builder --win"
+  },
+  "dependencies": {
+    "@mdi/font": "^7.4.47",
+    "better-sqlite3": "^13.2.0",
+    "pinia": "^3.0.1",
+    "vue": "^3.5.47",
+    "vue-i18n": "^11.1.2",
+    "vue-router": "^4.5.0",
+    "vuetify": "^4.4.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "concurrently": "^9.1.2",
+    "electron": "^45.7.0",
+    "electron-builder": "^24.13.3",
+    "eslint": "^9.22.0",
+    "eslint-plugin-vue": "^10.0.0",
+    "globals": "^15.15.0",
+    "vite": "^8.4.2",
+    "vite-plugin-vuetify": "^2.1.1",
+    "vitest": "^4.0.0"
+  },
+  "config": {
+    "electron-builder": "./electron-builder.js"
+  }
+}

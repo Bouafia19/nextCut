@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-electron/
+release/
+*.db
+*.db-shm
+*.db-wal
+*.db.bak*
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db
