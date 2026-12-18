@@ -35,6 +35,10 @@ const config = {
     icon: 'build/icon.png',
   },
 
+  linux: {
+    icon: 'build/icon.png',
+  },
+
   win: {
     target: [
       {
@@ -44,7 +48,6 @@ const config = {
     ],
     icon: 'build/icon.ico',
     publisherName: 'nextCut',
-    publisherWebsite: 'https://nextcut.com',
     // Security: Disable dev tools and debugger in production
     // Ensure dev tools are disabled in main process
   },
@@ -73,7 +76,6 @@ const config = {
 
   // Post-build hooks for hardening
   afterPack: './build/scripts/after-pack.js',
-  afterPublish: './build/scripts/after-publish.js',
 
   // Enable code signing (requires certificate for release)
   // Set CSC_KEY_PASSWORD and CSC_LINK environment variables

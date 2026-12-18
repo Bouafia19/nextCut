@@ -1,6 +1,7 @@
 {
   "name": "nextcut",
   "version": "0.1.0",
+  "author": "khaled bouafia",
   "description": "Precision Automotive Film Cutting Software",
   "type": "module",
   "main": "electron/main/index.js",
@@ -13,7 +14,11 @@
     },
     "mac": {
       "category": "public.app-category.graphics-design",
-      "target": ["dmg"]
+      "target": ["dmg"],
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "icon": "build/icon.png"
     },
     "win": {
       "target": [
@@ -24,7 +29,7 @@
       ],
       "icon": "build/icon.ico",
       "publisherName": "nextCut",
-      "publisherWebsite": "https://nextcut.com"
+      "sign": false
     },
     "nsis": {
       "oneClick": false,
@@ -48,13 +53,6 @@
       "shared/**/*",
       "node_modules/better-sqlite3/build/Release/*.node",
       "node_modules/@mapbox/node-pre-gyp/*.node"
-    ],
-    "extraResources": [
-      {
-        "from": "dist",
-        "to": "app",
-        "filter": ["**/*"]
-      }
     ]
   },
   "scripts": {
@@ -66,8 +64,8 @@
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
     "test:watch": "vitest",
-    "package": "electron-builder",
-    "package:win": "electron-builder --win"
+    "package": "electron-builder --publish never",
+    "package:win": "electron-builder --win --publish never"
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",
